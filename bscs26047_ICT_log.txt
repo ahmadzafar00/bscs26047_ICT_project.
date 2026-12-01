@@ -1,0 +1,227 @@
+﻿=====================================================================
+LAB 13 LOG: RAG-based Chatbot Application
+Name: Ahmad Zafar
+Roll No: bscs26047
+=====================================================================
+
+
+---------------------------------------------------------------------
+Task 1: Create my GitHub repository
+---------------------------------------------------------------------
+What I did: Signed in to github.com and created a new repository. I ticked
+"Add a README file" and then created it.
+Settings or values used: Repository name = bscs26047_ICT_project
+Problems and fixes: None.
+Result: Repository created with a README file.
+
+
+---------------------------------------------------------------------
+Task 2: Create a text file for my API keys
+---------------------------------------------------------------------
+What I did: Made a plain text file on my computer to keep all my keys in
+one place. I did not share it or upload it anywhere.
+Settings or values used: File name = api_keys.txt (stays on my computer only)
+Problems and fixes: None.
+Result: File ready to store the Groq, Pinecone and Cloudflare keys.
+
+
+---------------------------------------------------------------------
+Task 3: Create a Groq account and get an API key
+---------------------------------------------------------------------
+What I did: Signed up at console.groq.com, opened API Keys and created a
+new key. I copied it right away because Groq shows it only once, then
+pasted it into api_keys.txt as GROQ_API_KEY.
+Settings or values used: None needed.
+Problems and fixes: None.
+Result: Groq API key saved. Groq runs the AI model that writes the
+chatbot's answers.
+
+
+---------------------------------------------------------------------
+Task 4: Create a Pinecone account and get an API key
+---------------------------------------------------------------------
+What I did: Signed up at app.pinecone.io on the free plan, opened API Keys
+and copied the key into api_keys.txt as PINECONE_API_KEY.
+Settings or values used: Plan = free
+Problems and fixes: None.
+Result: Pinecone API key saved. Pinecone is the vector database that
+stores the PDF chunks.
+
+
+---------------------------------------------------------------------
+Task 5: Create a Cloudflare account, get Account ID and API token
+---------------------------------------------------------------------
+What I did: Signed up at dash.cloudflare.com and verified my email. On the
+Workers AI page I clicked "Use REST API", created an API token with the
+prefilled settings and copied it right away. On the same page I copied my
+Account ID. I saved both in api_keys.txt as CLOUDFLARE_API_TOKEN and
+CLOUDFLARE_ACCOUNT_ID. Then I opened the model catalog, looked at the Text
+Embeddings task and selected the model below.
+Settings or values used:
+  - Embedding model = @cf/baai/bge-large-en-v1.5
+  - Vector size = 1024, which matches the Pinecone index dimension=1024
+  - bge-small (384) and bge-base (768) do not work because their vector
+    size is different from the index.
+Problems and fixes: To get the results for all three setups I had to create
+3 Cloudflare accounts in total. For each new account I repeated the same
+steps (sign up, verify email, create token, copy Account ID) and put the
+new details in the notebook.
+Result: Cloudflare accounts, tokens, Account IDs and the correct embedding
+model were ready.
+
+
+---------------------------------------------------------------------
+Task 6: Open the notebook and set up the connections
+---------------------------------------------------------------------
+What I did: Uploaded the provided notebook to Google Colab, saved a copy in
+Drive and renamed it bscs26047_ICT_Lab13.ipynb. I read all five sections
+(upload and extract, split and embed, Pinecone, Groq, launch). Then I
+replaced the placeholders with my own details: Cloudflare Account ID and
+token and the model name in API_URL (section 2), Pinecone key and index
+name in both places (section 3), and the Groq key (section 4).
+Settings or values used:
+  - Notebook = bscs26047_ICT_Lab13.ipynb
+  - Model in API_URL = @cf/baai/bge-large-en-v1.5
+  - Index name = bscs26047-chunk500 (same in create_index and pc.Index)
+  - Index names use only lowercase letters, numbers and hyphens.
+Problems and fixes: None.
+Result: Notebook set up with all the connection details.
+
+
+---------------------------------------------------------------------
+Task 7: Pass the PDF and create the embeddings
+---------------------------------------------------------------------
+What I did: Ran the install and imports cells, uploaded the provided PDF
+and extracted its text. Then I ran the chunking cell with the default
+settings, which sent the chunks to Cloudflare to be embedded. After that I
+ran the cell that creates the index and the cell that uploads the chunks
+to Pinecone.
+Settings or values used: chunk_size=500, chunk_overlap=50,
+index = bscs26047-chunk500, embedding dimension = 1024, metric = cosine
+Problems and fixes: I used a different Cloudflare account for some of the
+runs (see Task 5), so I changed the Account ID and token in the notebook
+each time.
+Result: 1253 chunks created and stored in bscs26047-chunk500.
+
+
+---------------------------------------------------------------------
+Task 8: Write my own system prompt
+---------------------------------------------------------------------
+What I did: Replaced the reminder text in section 4 with my own system
+prompt. It says who the AI is, what it should do with the PDF text, what
+rules it must follow (including what to say when the answer is not in the
+document) and how the answer should look. Then I ran the section 4 cell so
+the change worked.
+Settings or values used: My system prompt:
+
+  You are a helpful study assistant, and your main job is to answer
+  questions based on the PDF document I share with you.
+  Whenever you get text from the PDF, read through it carefully to find
+  the exact details needed to answer my question.
+  Make sure you follow these rules:
+  1. Only use facts from the PDF - do not bring in outside knowledge or
+     try to guess.
+  2. If the document doesn't have the answer, just say, "Sorry, I Do not
+     know Answer To This Question."
+  3. Don't assume anything or make up details that aren't directly written
+     in the text.
+  4. Do not bring up the fact that you are taking information from the PDF.
+
+  Keep your tone friendly, clear, and easy to understand. Give short,
+  direct answers and use bullet points if you are listing out a few
+  different points or steps.
+
+Problems and fixes: None.
+Result: The chatbot answers only from the PDF, keeps answers short and
+friendly, and uses bullets for lists.
+
+
+---------------------------------------------------------------------
+Task 9: Create three indexes with different chunk settings
+---------------------------------------------------------------------
+What I did: Made three setups to compare. Setup B was already done in
+Task 7. For setups A and C I changed chunk_size and chunk_overlap in the
+chunking cell and wrote down the number of chunks. Then I changed the
+index name in both places in the Pinecone cell, created the new index and
+uploaded the new chunks. At the end I checked the Pinecone dashboard to
+see all three indexes.
+Settings or values used:
+  Setup A (small)  : chunk_size=200,  chunk_overlap=20,  index = bscs26047-chunk200,  chunks = 3288
+  Setup B (medium) : chunk_size=500,  chunk_overlap=50,  index = bscs26047-chunk500,  chunks = 1253
+  Setup C (large)  : chunk_size=1000, chunk_overlap=100, index = bscs26047-chunk1300, chunks = 638
+Problems and fixes: I got the error "index already exists" because I had
+used an index name that was already taken. I changed the index name to a
+new one (1300) and then it worked. I also used 3 different Cloudflare
+accounts to get the three results (see Task 5).
+Result: All three indexes were created and I could see them in the
+Pinecone dashboard. Smaller chunks gave many more chunks (3288 for A
+compared to 638 for C).
+
+
+---------------------------------------------------------------------
+Task 10: Test all three indexes with the same question
+---------------------------------------------------------------------
+What I did: For each setup I pointed the variable index to that setup's
+index (index = pc.Index("...")), ran the section 4 cell and then the
+section 5 cell to open the Gradio chat window. Before testing the next
+setup I closed the old window with demo.close(). Every test was in a fresh
+chat with the same question, and I copied the full answers into my report.
+Settings or values used:
+  Question: "What is the difference between supervised and unsupervised learning?"
+  top_k = 4
+  Indexes tested: bscs26047-chunk200, bscs26047-chunk500, bscs26047-chunk1300
+Problems and fixes: None.
+Result:
+  Setup A (200/20): Correct, but shorter. It explained that supervised
+    learning uses an input and a target output to train a classifier, and
+    that unsupervised learning has no labels and groups data into clusters.
+  Setup B (500/50): The best answer. It compared the two types in three
+    parts (goal, data type and result) and also mentioned clusters,
+    associations and reduced representations for unsupervised learning.
+  Setup C (1000/100): Correct, but light on detail. It explained the
+    labeled vs unlabeled difference and added a food example that was not
+    really needed.
+  None of the setups said they could not find the answer. Setup B worked
+  best for me. The full answers and my comparison are in
+  bscs26047_ICT_Lab13_Report.
+
+
+---------------------------------------------------------------------
+Task 11: Clean my notebook before sharing
+---------------------------------------------------------------------
+What I did: Before saving the final notebook I replaced every real key
+with a placeholder and checked that no cell output shows a key. Then I
+downloaded the notebook as .ipynb.
+Settings or values used:
+  Pinecone key          -> "YOUR_PINECONE_API_KEY"
+  Groq key              -> "YOUR_GROQ_API_KEY"
+  Cloudflare API token  -> "YOUR_CLOUDFLARE_API_TOKEN"
+  Cloudflare Account ID -> "YOUR_CLOUDFLARE_ACCOUNT_ID"
+Problems and fixes: None.
+Result: bscs26047_ICT_Lab13.ipynb saved with no keys inside.
+
+
+---------------------------------------------------------------------
+Task 12: Keep a log file
+---------------------------------------------------------------------
+What I did: Wrote this log with one entry per task, including the work on
+the Groq, Cloudflare, Pinecone and GitHub websites, my system prompt, all
+three chunk setups and the testing results.
+Settings or values used: File name = bscs26047_ICT_log.txt (no API keys)
+Problems and fixes: None.
+Result: Log file complete.
+
+
+---------------------------------------------------------------------
+Task 13: Push my work to GitHub
+---------------------------------------------------------------------
+What I did: Uploaded three files to my repository, then opened the
+notebook on GitHub and scrolled through it to check that no API key is
+visible. I did not upload api_keys.txt.
+Settings or values used:
+  1. bscs26047_ICT_Lab13.ipynb (keys removed)
+  2. bscs26047_ICT_Lab13_Report.pdf
+  3. bscs26047_ICT_log.txt
+  Repository: https://github.com/ahmadzafar00/bscs26047_ICT_project
+Problems and fixes: None.
+Result: All three files are in the repository and no key is visible.
